@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title> 💖</title>
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: radial-gradient(circle at center, #000010, #000);
+  }
+  canvas { display: block; }
+
+  /* Định dạng cho ảnh */
+  .floatingImage {
+    position: absolute;
+    top: -100px;  /* Bắt đầu từ vị trí trên cùng */
+    width: 200px;  /* Kích thước lớn hơn */
+    height: auto;
+    opacity: 0.8;
+    animation: fall 5s infinite linear;
+  }
+
+  /* Hiệu ứng rơi ảnh */
+  @keyframes fall {
+    0% {
+      top: -100px;
+      opacity: 0.8;
+    }
+    100% {
+      top: 100vh;  /* Dừng ở dưới cùng */
+      opacity: 0.2;
+    }
+  }
+
+  /* Điều chỉnh vị trí cho các ảnh */
+  .left {
+    left: 5%;  /* Vị trí bắt đầu từ bên trái */
+    animation-delay: 0s;
+  }
+
+  .right {
+    right: 5%;  /* Vị trí bắt đầu từ bên phải */
+    animation-delay: 1s;
+  }
+</style>
+</head>
+<body>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+  camera.position.z = 10;
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  document.body.appendChild(renderer.domElement);
+
+  // 🌌 Nền sao lấp lánh
+  const starsGeometry = new THREE.BufferGeometry();
+  const starPositions = [];
+  for (let i = 0; i < 2000; i++) {
+    starPositions.push((Math.random() - 0.5) * 200, (Math.random() - 0.5) * 200, (Math.random() - 0.5) * 200);
+  }
+  starsGeometry.setAttribute('position', new THREE.Float32BufferAttribute(starPositions, 3));
+  const starsMaterial = new THREE.PointsMaterial({ color: 0xffffff, size: 0.8 });
+  const stars = new THREE.Points(starsGeometry, starsMaterial);
+  scene.add(stars);
+
+  // 🎨 Hàm tạo chữ có ánh sáng
+  function createTextTexture(text, color='#ff66ff', glow=true, size=300) {
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = 2048;
+    canvas.height = 1024;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `bold ${size}px "Brush Script MT", "Great Vibes", cursive`;
+    if (glow) {
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 60;
+    }
+    ctx.fillStyle = color;
+    ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+    return new THREE.CanvasTexture(canvas);
+  }
+// 💖 Chữ HOÀI THƯƠNG rõ và sáng hơn ở dưới
+const textTexture = createTextTexture('Cho em cơ hội nhá', '#ff99ff');
+
+const textMaterial = new THREE.SpriteMaterial({ 
+  map: textTexture, 
+  transparent: true 
+});
+
+const textSprite = new THREE.Sprite(textMaterial);
+
+// 📌 Tăng kích thước chữ thêm chút (8.5 x 4 là vừa đẹp)
+textSprite.scale.set(8.5, 4, 1);
+
+textSprite.position.set(0, -5.5, 0);
+scene.add(textSprite);
+
+
+  // 💗 Trái tim chính
+  const particleCount = 12000;
+  const positions = new Float32Array(particleCount * 3);
+  for (let i = 0; i < particleCount; i++) {
+    const t = Math.random() * Math.PI * 2;
+    const x = 16 * Math.pow(Math.sin(t), 3);
+    const y = 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t);
+    const z = (Math.random() - 0.5) * 2;
+    positions[i * 3] = x * 0.12;
+    positions[i * 3 + 1] = y * 0.12;
+    positions[i * 3 + 2] = z * 0.1;
+  }
+
+  const heartGeometry = new THREE.BufferGeometry();
+  heartGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+  const loveTexture = createTextTexture('YÊU', '#ff99ff', true, 250);
+  const heartMaterial = new THREE.PointsMaterial({
+    size: 1.6,
+    map: loveTexture,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+  const heart = new THREE.Points(heartGeometry, heartMaterial);
+  scene.add(heart);
+
+  // 💞 Các chữ "Yêu" & "Iuuu" bay nhiều và rơi nhẹ
+  const floatingTexts = [];
+  const words = [];
+  for (let i = 0; i < 40; i++) {  // tăng số lượng
+    words.push(Math.random() > 0.5 ? 'Nhật Linh ' : 'Iuuu');
+     
+  }
+
+  words.forEach(w => {
+    const tex = createTextTexture(w, '#ffb3ff', true, 400);
+    const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
+    const sprite = new THREE.Sprite(mat);
+    sprite.scale.set(3.5, 2, 1);
+    sprite.position.set((Math.random() - 0.5) * 10, Math.random() * 10, (Math.random() - 0.5) * 6);
+    floatingTexts.push({ sprite, vy: 0.015 + Math.random() * 0.01 });
+    scene.add(sprite);
+  });
+
+  // 🌠 Hiệu ứng tim đập nhẹ
+  let scaleDir = 1;
+  let scale = 1;
+
+  // 🎬 Vòng lặp animation
+  function animate() {
+    requestAnimationFrame(animate);
+
+    // Tim xoay quanh trục Y nhẹ, không nghiêng
+    heart.rotation.y += 0.004;
+
+    // Tim đập
+    scale += 0.002 * scaleDir;
+    if (scale > 1.05 || scale < 0.95) scaleDir *= -1;
+    heart.scale.set(scale, scale, scale);
+
+    // Chữ bay rơi
+    floatingTexts.forEach(obj => {
+      obj.sprite.position.y -= obj.vy;
+      if (obj.sprite.position.y < -7) {
+        obj.sprite.position.y = 8;
+        obj.sprite.position.x = (Math.random() - 0.5) * 10;
+      }
+    });
+
+    stars.rotation.y += 0.0003;
+    renderer.render(scene, camera);
+  }
+
+  animate();
+
+  // 🖥️ Xử lý thay đổi kích thước cửa sổ
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+</script>
+
+<!-- Thêm nhiều ảnh -->
+<div id="imageContainer">
+  <!-- Tạo nhiều ảnh rơi từ hai bên -->
+  <img class="floatingImage left" src="./snapedit_1760631331174.jpeg" alt="Floating Image" />
+  <img class="floatingImage right" src="./588569281_1034591178801601_6615627735804770559_n.jpg" alt="Floating Image" />
+  <img class="floatingImage left" src="./588660426_1377924634037404_6903778532926292914_n.jpg" alt="Floating Image" style="animation-delay: 1s;" />
+  <img class="floatingImage right" src="./snapedit_1760631331174.jpeg" alt="Floating Image" style="animation-delay: 2s;" />
+  <img class="floatingImage left" src="./550896266_122185248584569826_4037128837284354726_n.jpg" alt="Floating Image" style="animation-delay: 3s;" />
+  <img class="floatingImage right" src="./569766504_1149715377346730_7275604553343093892_n.jpg" alt="Floating Image" style="animation-delay: 4s;" />
+</div>
+
+
+
+
+
+
+
+
+<div>
+ <audio id="music" autoplay loop muted>
+  <source src="./Bước Qua Mùa Cô Đơn (1).mp3" type="audio/mpeg">
+</audio>
+
+<script>
+window.addEventListener("load", () => {
+  const music = document.getElementById("music");
+  music.play().catch(()=>{});
+  
+  const enableSound = () => {
+    music.muted = false;
+    music.play();
+    document.removeEventListener("scroll", enableSound);
+    document.removeEventListener("click", enableSound);
+    document.removeEventListener("touchstart", enableSound);
+  };
+  
+  document.addEventListener("scroll", enableSound);
+  document.addEventListener("click", enableSound);
+  document.addEventListener("touchstart", enableSound);
+});
+</script>
+<audio id="music" autoplay loop muted>
+  <source src="./Bước Qua Mùa Cô Đơn (1).mp3" type="audio/mpeg">
+</audio>
+
+<script>
+window.addEventListener("load", () => {
+  const music = document.getElementById("music");
+  music.play().catch(()=>{});
+  
+  const enableSound = () => {
+    music.muted = false;
+    music.play();
+    document.removeEventListener("scroll", enableSound);
+    document.removeEventListener("click", enableSound);
+    document.removeEventListener("touchstart", enableSound);
+  };
+  
+  document.addEventListener("scroll", enableSound);
+  document.addEventListener("click", enableSound);
+  document.addEventListener("touchstart", enableSound);
+});
+</script>
+
+</div>
+ 
+
+
+
+
+
+
+</body>
+</html>
+
+

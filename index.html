@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💞 💞</title>
+
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: radial-gradient(circle at center, #2a002a, #000);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    font-family: "Poppins", sans-serif;
+    color: #fff;
+  }
+  h1 {
+    font-size: 2.5em;
+    color: #ff99ff;
+    text-shadow: 0 0 20px #ff33cc;
+    margin-bottom: 25px;
+    animation: glow 2s infinite alternate;
+  }
+  @keyframes glow {
+    from { text-shadow: 0 0 15px #ff33cc; }
+    to { text-shadow: 0 0 35px #ff99ff; }
+  }
+  input {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 30px;
+    outline: none;
+    font-size: 1.2em;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    width: 260px;
+    transition: 0.3s;
+  }
+  input:focus {
+    background: rgba(255, 255, 255, 0.2);
+  }
+  button {
+    margin-top: 20px;
+    padding: 10px 25px;
+    font-size: 1.1em;
+    background: linear-gradient(45deg, #ff66cc, #ff99ff);
+    border: none;
+    border-radius: 25px;
+    color: white;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+  button:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 20px #ff66ff;
+  }
+  .error {
+    margin-top: 15px;
+    color: #ff66ff;
+    font-size: 1.1em;
+    display: none;
+  }
+  .shake {
+    animation: shake 0.3s;
+  }
+  @keyframes shake {
+    0% { transform: translateX(0); }
+    25% { transform: translateX(-10px); }
+    50% { transform: translateX(10px); }
+    75% { transform: translateX(-10px); }
+    100% { transform: translateX(0); }
+  }
+  canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: -1;
+  }
+</style>
+</head>
+<body>
+  <h1>💗 Nhập mật khẩu  💗</h1>
+  <input type="password" id="password" placeholder="Nhập mật khẩu...">
+  <button onclick="checkPassword()">Đăng nhập 💞</button>
+  <div class="error" id="error">Sai mật khẩu rồi... 💔</div>
+
+  <canvas id="heartCanvas"></canvas>
+
+  <script>
+    // =============== Hiệu ứng tim rơi ===============
+    const canvas = document.getElementById('heartCanvas');
+    const ctx = canvas.getContext('2d');
+    let hearts = [];
+    let w, h;
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    class Heart {
+      constructor() {
+        this.x = Math.random() * w;
+        this.y = Math.random() * h;
+        this.size = Math.random() * 8 + 4;
+        this.speed = Math.random() * 1 + 0.5;
+        this.alpha = Math.random() * 0.5 + 0.5;
+        this.angle = Math.random() * Math.PI * 2;
+      }
+      draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.angle);
+        ctx.scale(this.size / 10, this.size / 10);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(0, -3, -5, -3, -5, 1);
+        ctx.bezierCurveTo(-5, 4, 0, 8, 0, 10);
+        ctx.bezierCurveTo(0, 8, 5, 4, 5, 1);
+        ctx.bezierCurveTo(5, -3, 0, -3, 0, 0);
+        ctx.closePath();
+        ctx.fillStyle = `rgba(255, ${100 + Math.random() * 155}, 255, ${this.alpha})`;
+        ctx.fill();
+        ctx.restore();
+      }
+      update() {
+        this.y += this.speed;
+        this.angle += 0.01;
+        if (this.y > h + 10) {
+          this.y = -10;
+          this.x = Math.random() * w;
+        }
+      }
+    }
+
+    for (let i = 0; i < 80; i++) hearts.push(new Heart());
+
+    function animate() {
+      ctx.clearRect(0, 0, w, h);
+      hearts.forEach(heart => {
+        heart.update();
+        heart.draw();
+      });
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    // =============== Xử lý mật khẩu ===============
+    const correctPassword = "nhatlinh"; // 💖 Mật khẩu bí mật
+
+    function checkPassword() {
+      const input = document.getElementById("password").value;
+      const error = document.getElementById("error");
+
+      if (input === correctPassword) {
+        error.style.display = "none";
+        document.body.style.transition = "opacity 1s";
+        document.body.style.opacity = "0";
+        setTimeout(() => {
+          window.location.href = "./viethoang.html"; // 💞 Chuyển trang thật
+        }, 1000);
+      } else {
+        error.style.display = "block";
+        document.body.classList.add("shake");
+        setTimeout(() => document.body.classList.remove("shake"), 500);
+      }
+    }
+
+    document.getElementById("password").addEventListener("keypress", function(e) {
+      if (e.key === "Enter") checkPassword();
+    });
+  </script>
+</body>
+</html>
+
+
+
+
